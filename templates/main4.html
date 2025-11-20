@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <!-- Temel sayfa bilgileri -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- Sayfa mobil uyumlu olsun diye ekran genişliğini ayarlar-->
+    <title>Finchart</title>
+    
+    <!-- Google Fonts'tan Inter yazı tipini çeker-->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome kütüphanesinden ikonları yükler-->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Renk değişkenleri - Tasarımda kullanılacak ana renkler */
+        :root {
+            --primary: #4361ee;       /* Ana mavi rengi */
+            --primary-light: #4895ef; /* Daha açık mavi */
+            --primary-dark: #3f37c9;  /* Daha koyu mavi */
+            --secondary: #4cc9f0;     /* Cam göbeği rengi */
+            --dark: #1a1a2e;         /* Koyu metin rengi */
+            --light: #f8f9fa;         /* Açık arkaplan rengi */
+            --gray: #6c757d;          /* Gri ton */
+            --card-bg: #ffffff;       /* Kartların arkaplan rengi */
+        }
+
+        /* Tüm elementler için temel stil sıfırlama */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box; /* Padding ve border'ı genişliğe dahil et */
+        }
+
+        /* Body temel stilleri sayfanın teml görünümü urada*/
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f8ff; /* Açık mavi arkaplan */
+            color: var(--dark);       /* Koyu metin rengi */
+            line-height: 1.6;         /* Satır yüksekliği */
+        }
+
+        /* NAVBAR - Üst navigasyon çubuğu */
+        .navbar {
+            background: rgba(255, 255, 255, 0.98); /* Hafif saydam beyaz */
+            backdrop-filter: blur(10px);           /* Arkaplanı blurla */
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05); /* Hafif gölge */
+            padding: 15px 0;
+            position: sticky; /* Sayfa kaydırıldığında üstte sabit kalır */
+            top: 0;
+            z-index: 1000;   /* Diğer elementlerin üzerinde görünsün */
+        }
+
+        /* Logo stili */
+       .logo {
+            font-size: 1.8rem;           /* Yazı boyutunu 1.8 rem (yaklaşık 18px) olarak ayarlar */
+            font-weight: 700;           /* Yazıyı kalın yapar (700 = bold demek) */
+            color: var(--primary);      /* Yazının rengini "--primary" değişkeninden alır (bu değişken genelde üstte tanımlanır) */
+            text-decoration: none;      /* Yazının altını çizmez (link gibi görünmesin diye) */
+            display: flex;              /* Öğeyi bir esnek kutu (flexbox) yapar */
+            align-items: center;        /* İçindekileri dikeyde ortalar */
+       }
+
+
+
+        /* Logo ikonu */
+        .logo i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        /* Menü butonu */
+        .menu-button {
+            background: var(--primary);        /* Arka plan rengini "--primary" adlı değişkenden alır (örneğin mavi olabilir) */
+            color: white;                      /* İçindeki yazı veya simgenin rengini beyaz yapar */
+            border: none;                      /* Kenarlığı tamamen kaldırır (çizgi görünmesin diye) */
+            width: 40px;                       /* Butonun genişliğini 40 piksel yapar */
+            height: 40px;                      /* Butonun yüksekliğini 40 piksel yapar */
+            border-radius: 50%;               /* %50 verirsen şekli tam daire olur */
+            display: flex;                    /* Butonu bir esnek kutu (flexbox) yapar */
+            align-items: center;             /* İçindekileri dikeyde ortalar */
+            justify-content: center;         /* İçindekileri yatayda ortalar */
+            cursor: pointer;                 /* Fare gelince işaretçiyi el simgesine çevirir */
+            transition: all 0.3s ease;       /* Buton üzerinde değişiklik olursa (örneğin hover), bunu 0.3 saniyede yumuşak şekilde yapar */
+        }
+
+
+        /* Menü butonu hover efekti */
+        .menu-button:hover {
+            background: var(--primary-dark);
+            transform: scale(1.1); /* Hafif büyüt */
+        }
+
+        /* Açılır menü içeriği */
+        .menu-content {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 15px 0;
+            width: 200px;
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            display: none; /* Başlangıçta gizli */
+            z-index: 1000; /*elenmet üstte kalır */
+        }
+
+        /* Menü linkleri */
+        .menu-content a {
+            padding: 10px 20px;
+            color: var(--dark);
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s;
+        }
+
+        /* Menü link hover efekti */
+        .menu-content a:hover {
+            background: rgba(67, 97, 238, 0.1); /* Hafif mavi arkaplan */
+            color: var(--primary);
+        }
+
+        /* Fiyat kartları */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        /* Kart hover efekti */
+        .card:hover {
+            transform: translateY(-5px); /* Hafif yukarı kaldır */
+            box-shadow: 0 10px 25px rgba(67, 97, 238, 0.15); /* Daha belirgin gölge */
+        }
+
+        /* Kart başlıkları */
+        .card h2 {
+            font-size: 1rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+
+        /* Kart fiyat bilgileri */
+        .card p {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+         /* TRADINGVIEW CONTAINER - Grafik kutusu */
+        .tradingview-container {
+            background: transparent; /* Arkaplanı şeffaf yapıyoruz */   
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 30px auto;
+            padding: 30px;
+            padding-right: 1px;
+            max-width: 1200px;
+            width: 90%;
+            
+        }
+        /* TradingView widget container */
+        .tradingview-widget-container {
+            height: 600px;
+            width: 100%;
+            background: white; /* Widget'ın kendi arkaplan rengi */
+            border-radius: 18px; /* Köşeleri yuvarlak */
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); /* Hafif gölge */
+        }
+        /* TradingView için kart görünümü */
+        .tradingview-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            max-width: 1000px;
+            margin: 0 auto; /* Ortalamak için */
+        }
+
+
+        /* Bölüm stilleri */
+        section {
+            padding: 15px 0;
+        }
+
+        /* Ana başlık */
+        h1 {
+            font-size: 2rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        /* Bölüm başlıkları */
+        .section-title {
+            font-size: 30px;
+            color: var(--dark);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* Hakkında ve İletişim bölümleri */
+        .about, .contact {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 30px auto; /* Üstten 30px ve otomatik yatayda ortala */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            max-width: 800px; /* Maksimum genişlik */
+            width: 90%; /* Ekran küçüldükçe yanlardan boşluk bırak */
+        }
+
+        /* Hakkında ve İletişim başlıkları */
+        .about h2, .contact h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        /* İletişim linkleri */
+        .contact a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* İletişim link hover efekti */
+        .contact a:hover {
+            text-decoration: underline;
+        }
+
+        /* Ana içerik container'ı */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto; /* Yatayda ortala */
+            padding: 0 55px; /* Yanlardan 20px boşluk */
+        }
+
+        /* Kartlar için grid düzeni */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); /* Otomatik sığdırma */
+            gap: 20px; /* Kartlar arası boşluk */
+            margin: 20px 0;
+        }
+
+        /* Mobil uyumluluk - 768px'den küçük ekranlar */
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr); /* 2 sütunlu grid */
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVBAR - Üst navigasyon çubuğu -->
+    <nav class="navbar">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+            <!-- Logo ve başlık -->
+            <a href="#" class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>Finchart</span>
+            </a>
+            <!-- Menü butonu -->
+            <button class="menu-button" id="menuButton">
+                <i class="fas fa-bars"></i>
+                <!--Bu kod, Font Awesome kütüphanesinden bir "bars" (üç çizgi(menü kısmı yani)) ikonunu temsil eder.-->
+            </button>
+        </div>
+    </nav>
+
+    <!-- MENU CONTENT - Açılır menü içeriği -->
+    <div class="menu-content" id="menuContent">
+        <a href="#home"><i class="fas fa-home"></i> Anasayfa</a>
+        <a href="login.html"><i class="fas fa-sign-in-alt"></i> Giriş Yap</a>
+        <a href="index.html"><i class="fas fa-user-plus"></i> Kaydol</a>
+        <a href="getiri.html"><i class="fas fa-calculator"></i> Getiri Hesaplama</a>
+        <a href="#about"><i class="fas fa-info-circle"></i> Hakkımızda</a>
+        <a href="#contact"><i class="fas fa-envelope"></i> İletişim</a>
+    </div>
+
+    <!-- MAIN CONTENT - Ana içerik alanı -->
+    <main class="container">
+        <section id="home">
+            <!-- Ana başlık ve açıklama -->
+            <h1>Finansal Piyasa Takip Panosu</h1>
+            <p style="text-align: center; color: var(--gray); margin-bottom: 30px;">
+                Tam kapsamlı bir site arıyorsanız yanlış  adrestesiniz.
+                Gerçek zamanlı verilerle yatırım kararlarınızı güçlendirin
+            </p>
+            
+            <!-- PRICE CARDS - Fiyat kartları grid'i -->
+            <div class="grid">
+                <!-- Bitcoin kartı -->
+                <div class="card">
+                    <h2>Bitcoin (BTC)</h2>
+                    <p id="btc-price">Yükleniyor...</p>
+                </div>
+                <!-- Ethereum kartı -->
+                <div class="card">
+                    <h2>Ethereum (ETH)</h2>
+                    <p id="eth-price">Yükleniyor...</p>
+                </div>
+                <!-- Dolar/TL kartı -->
+                <div class="card">
+                    <h2>Döviz (USD/TRY)</h2>
+                    <p id="usd-price">Yükleniyor...</p>
+                </div>
+                <!-- Altın kartı -->
+                <div class="card">
+                    <h2>Altın (TRY/GR)</h2>
+                    <p id="gold-price">Yükleniyor...</p>
+                </div>
+                <!-- BIST30 kartı -->
+                <div class="card">
+                    <h2>BIST30</h2>
+                    <p id="bist30-price">Yükleniyor...</p>
+                </div>
+                <!-- BIST100 kartı -->
+                <div class="card">
+                    <h2>BIST100</h2>
+                    <p id="bist100-price">Yükleniyor...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRADINGVIEW WIDGET - Canlı piyasa grafikleri -->
+        <section>
+            <h2 class="section-title">Canlı Piyasa Verileri</h2>
+            
+            <div class="tradingview-container">
+                <div class="card tradingview-card">
+                <div class="tradingview-widget-container">
+                    <!-- TradingView widget embed kodları -->
+                    <div class="tradingview-widget-container__widget"></div>
+                    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js" async>
+                    {
+                        "width"; "1000%",
+                        "height"; "100%",
+                        "symbolsGroups"; [
+                            "showSymbolLogo"= true,
+                         "isTransparent"= false,
+                         "colorTheme"= "light",
+                         "locale"= "tr",
+                         "backgroundColor"= "rgba(255, 255, 255, 1)", /* Widget arkaplan rengi */
+                            {
+                                "name": "Endeksler",
+                                "symbols": [
+                                    {"name": "FOREXCOM:SPXUSD", "displayName": "S&P 500"},
+                                    {"name": "BIST:XU100", "displayName": "BIST 100"},
+                                    {"name": "BIST:XU030", "displayName": "BIST 30"},
+                                    {"name": "NASDAQ:NDX", "displayName": "NASDAQ"}
+                                ]
+                            },
+                            {
+                                "name": "Döviz",
+                                "symbols": [
+                                    {"name": "FX_IDC:USDTRY", "displayName": "Dolar/TL"},
+                                    {"name": "FX:EURUSD", "displayName": "Euro/Dolar"},
+                                    {"name": "FX:GBPUSD", "displayName": "Sterlin/Dolar"}
+                                ]
+                            },
+                            {
+                                "name": "Emtia",
+                                "symbols": [
+                                    {"name": "TVC:GOLD", "displayName": "Altın"},
+                                    {"name": "TVC:SILVER", "displayName": "Gümüş"},
+                                    {"name": "TVC:OIL", "displayName": "Petrol"}
+                                ]
+                            },
+                            {
+                                "name": "Kripto",
+                                "symbols": [
+                                    {"name": "BINANCE:BTCUSDT", "displayName": "Bitcoin"},
+                                    {"name": "BINANCE:ETHUSDT", "displayName": "Ethereum"}
+                                ]
+                            }
+                        ],
+                        "showSymbolLogo"; true,
+                        "isTransparent"; false,
+                        "colorTheme"; "light",
+                        "locale"; "tr",
+                        "backgroundColor"; "rgba(255, 255, 255, 1)"
+                    }
+                    </script>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ABOUT SECTION - Hakkımızda bölümü -->
+    <section class="about" id="about">
+        <h2>Hakkımızda</h2>
+        <p>
+            Finchart olarak, kullanıcılarımıza güncel ve güvenilir finansal veriler sunmayı amaçlıyoruz. 
+            Bitcoin, Ethereum, döviz kurları, altın fiyatları ve BIST endeksleri gibi temel finansal 
+            bilgileri tek bir platformda bir araya getirerek, kullanıcılarımızın finansal kararlarını 
+            daha bilinçli bir şekilde almalarına yardımcı oluyoruz. Uzman ekibimiz ve güçlü teknolojik 
+            altyapımızla, sizlere en iyi hizmeti sunmak için çalışıyoruz.
+        </p>
+    </section>
+
+    <!-- CONTACT SECTION - İletişim bölümü -->
+    <section class="contact" id="contact">
+        <h2>İletişim</h2>
+        <p>
+            Bizimle iletişime geçmek için aşağıdaki bilgileri kullanabilirsiniz. Sorularınız, önerileriniz 
+            veya geri bildirimleriniz için her zaman buradayız.
+        </p>
+        <p style="margin-top: 15px;">
+            <i class="fas fa-envelope"></i> <a href="mailto:info@finchart.com">info@finchart.com</a><br>
+            <i class="fas fa-phone"></i> <a href="tel:+901234567890">+90 123 456 78 90</a><br>
+            <i class="fas fa-map-marker-alt"></i> Örnek Mahallesi, Finans Caddesi No: 123, Burdur, Türkiye
+        </p>
+    </section>
+
+    <script>
+        // Menü Toggle - Menüyü açıp kapama fonksiyonu
+        const menuButton = document.getElementById('menuButton');
+        const menuContent = document.getElementById('menuContent');
+        
+        menuButton.addEventListener('click', () => {
+            // Menü görünürse gizle, gizliyse göster
+            menuContent.style.display = menuContent.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Kripto fiyatlarını çekme fonksiyonu
+        async function fetchCryptoPrices() {
+            try {
+                // CoinGecko API'sinden Bitcoin ve Ethereum fiyatlarını al
+                let response = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=try");
+                let data = await response.json();
+                
+                // DOM'a fiyatları yaz
+                document.getElementById("btc-price").innerText = data.bitcoin.try + " ₺";
+                document.getElementById("eth-price").innerText = data.ethereum.try + " ₺";
+            } catch (error) {
+                console.error("Kripto fiyatlarını alırken hata oluştu:", error);
+            }
+        }
+
+        // Döviz fiyatlarını çekme fonksiyonu
+        async function fetchMarketPrices() {
+            try {
+                // CoinGecko API'sinden Dolar/TL fiyatını al
+                let response = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=usd&vs_currencies=try");
+                let data = await response.json();
+                
+                // DOM'a fiyatı yaz
+                document.getElementById("usd-price").innerText = data.usd.try + " ₺";
+            } catch (error) {
+                console.error("Döviz fiyatlarını alırken hata oluştu:", error);
+            }
+        }
+
+        // Manuel altın fiyatı ayarlama (API olmadığı için sabit değer)
+        function setManualGoldPrice() {
+            let altinFiyatTRY = 3.396;
+            document.getElementById("gold-price").innerText = altinFiyatTRY + " ₺";
+        }
+
+        // Manuel BIST fiyatları ayarlama (API olmadığı için sabit değerler)
+        function setManualBISTPrices() {
+            let bist30Fiyat = 10.545;
+            let bist100Fiyat = 9.451;
+            document.getElementById("bist30-price").innerText = bist30Fiyat + " ₺";
+            document.getElementById("bist100-price").innerText = bist100Fiyat + " ₺";
+        }
+
+        // Sayfa yüklendiğinde çalışacak fonksiyonlar
+        document.addEventListener('DOMContentLoaded', () => {
+            // Tüm fiyat verilerini yükle
+            fetchCryptoPrices();
+            fetchMarketPrices();
+            setManualGoldPrice();
+            setManualBISTPrices();
+            
+            // Her 1 dakikada bir fiyatları güncelle
+            setInterval(() => {
+                fetchCryptoPrices();
+                fetchMarketPrices();
+            }, 60000); // 60.000 milisaniye = 1 dakika
+        });
+    </script>
+</body>
+</html>

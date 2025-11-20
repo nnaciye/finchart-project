@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIST Fiyatları</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f0f0; }
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        input, button { padding: 10px; margin: 5px; }
+        .result { margin-top: 20px; font-weight: bold; }
+        .bist-section { margin-top: 30px; }
+        .card { background-color: white; padding: 15px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+        <!-- BIST Fiyatları Bölümü -->
+        <div class="bist-section">
+            <h3>BIST Fiyatları</h3>
+            <div id="bist-price" class="card">Yükleniyor...</div>
+        </div>
+    </div>
+
+    <script>
+        // BIST Fiyatlarını Çek
+        fetch('http://127.0.0.1:5000/bist_prices')
+            .then(response => response.json())
+            .then(data => {
+                const bistPrice = document.getElementById('bist-price');
+                if (data.error) {
+                    bistPrice.innerText = "Hata: Veri alınamadı";
+                } else {
+                    let text = "Hisseler:\n";
+                    data.forEach(item => {
+                        text += `${item.hisse}: ${item.fiyat} TL\n`;
+                    });
+                    bistPrice.innerText = text;
+                }
+            })
+            .catch(error => {
+                document.getElementById('bist-price').innerText = "Hata: Bağlantı sorunu";
+            });
+    </script>
+</body>
+</html>

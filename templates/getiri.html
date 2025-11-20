@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Getiri Hesaplama</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        .getiri-hesapla {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color:#4895ef;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .getiri-panel {
+            display: none;
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            width: 300px;
+            z-index: 1000;
+        }
+
+        .getiri-panel h2 {
+            color: #3f37c9;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .getiri-panel label {
+            color: #4895ef;
+            font-size: 1rem;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .getiri-panel input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .getiri-panel button {
+            background-color: orange;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+
+        .getiri-panel button:hover {
+            background-color: #ff8c00;
+        }
+
+        .sonuc {
+            margin-top: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4895ef;
+        }
+    </style>
+</head>
+<body>
+    <!-- Getiri Hesaplama Butonu -->
+    <div class="getiri-hesapla" id="getiri-hesapla">
+        Getiri Hesapla
+    </div>
+
+    <!-- Getiri Hesaplama Paneli -->
+    <div class="getiri-panel" id="getiri-panel">
+        <h2>Getiri Hesaplama</h2>
+        <label for="ana-para">Ana Para (₺):</label>
+        <input type="number" id="ana-para" placeholder="Örneğin: 1000">
+        <label for="getiri-orani">Getiri Oranı (%):</label>
+        <input type="number" id="getiri-orani" placeholder="Örneğin: 15">
+        <button id="hesapla">Hesapla</button>
+        <div class="sonuc" id="sonuc"></div>
+    </div>
+
+    <script>
+        // Getiri Hesaplama Paneli Aç/Kapa
+        document.getElementById('getiri-hesapla').addEventListener('click', function() {
+            const panel = document.getElementById('getiri-panel');
+            panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Hesapla Butonu
+        document.getElementById('hesapla').addEventListener('click', function() {
+            const anaPara = parseFloat(document.getElementById('ana-para').value);
+            const getiriOrani = parseFloat(document.getElementById('getiri-orani').value);
+
+            if (isNaN(anaPara) || isNaN(getiriOrani)) {
+                alert('Lütfen geçerli bir sayı giriniz.');
+                return;
+            }
+
+            // Flask backend'e istek gönder
+            fetch('http://127.0.0.1:5000/hesapla-getiri', {
+
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ anaPara, getiriOrani }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    document.getElementById('sonuc').innerText = `Getiri: ${data.getiri.toFixed(2)} ₺`;
+                }
+            })
+            .catch(error => {
+                console.error('Hata:', error);
+                alert('Hesaplama sırasında bir hata oluştu.');
+            });
+        });
+    </script>
+</body>
+</html>

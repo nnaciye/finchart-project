@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş/Üye Ol</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* TEMEL STİLLER */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        
+        /* ANA KONTEYNIR */
+        .auth-container {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 300px;
+            background: white;
+            box-shadow: -2px 0 15px rgba(0,0,0,0.1);
+            height: 100vh;
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .auth-container.active {
+            transform: translateX(0);
+        }
+        
+        /* KAPATMA BUTONU */
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        /* BAŞLIK */
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .auth-header h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        /* TAB MENÜ */
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.3s;
+        }
+        
+        .auth-tab.active {
+            color: #3f37c9;
+            border-bottom: 2px solid #3f37c9;
+            font-weight: bold;
+        }
+        
+        /* FORM ELEMANLARI */
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+        
+        .form-group input:focus {
+            border-color: #3f37c9;
+            outline: none;
+        }
+        
+        /* ŞİFRE GÖSTER/GİZLE */
+        .password-container {
+            position: relative;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+        }
+        
+        /* GÖNDER BUTONU */
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #3f37c9;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .submit-btn:hover {
+            background-color: #3f37c9;
+        }
+        
+        /* HATA MESAJLARI */
+        .error-message {
+            color: #3f37c9;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        /* AUTH TRIGGER BUTON */
+        .auth-trigger {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #3f37c9;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            z-index: 999;
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        /* MOBİL UYUMLULUK */
+        @media (max-width: 768px) {
+            .auth-container {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TRIGGER BUTON -->
+<button class="auth-trigger" id="authTrigger">
+    <i class="fas fa-user"></i> Giriş/Kayıt
+</button>
+
+<!-- AUTH KONTEYNIR -->
+<div class="auth-container" id="authContainer">
+    <span class="close-btn" id="closeAuth">
+        <i class="fas fa-times"></i>
+    </span>
+    
+    <div class="auth-header">
+        <h2>Hoş Geldiniz</h2>
+        <p>Hesabınıza giriş yapın veya kayıt olun</p>
+    </div>
+    
+    <div class="auth-tabs">
+        <div class="auth-tab active" data-tab="login">Giriş Yap</div>
+        <div class="auth-tab" data-tab="signup">Üye Ol</div>
+    </div>
+    
+    <!-- GİRİŞ FORM -->
+    <form class="auth-form active" id="loginForm">
+        <div class="form-group">
+            <label for="loginEmail">E-posta</label>
+            <input type="email" id="loginEmail" required>
+            <span class="error-message" id="loginEmailError"></span>
+        </div>
+        
+        <div class="form-group">
+            <label for="loginPassword">Şifre</label>
+            <div class="password-container">
+                <input type="password" id="loginPassword" required>
+                <i class="fas fa-eye toggle-password" id="toggleLoginPassword"></i>
+            </div>
+            <span class="error-message" id="loginPasswordError"></span>
+        </div>
+        
+        <div class="form-group">
+            <label for="verificationCode">Doğrulama Kodu</label>
+            <div class="password-container">
+                <input type="password" id="verificationCode" required>
+                <i class="fas fa-eye toggle-password" id="toggleVerificationCode"></i>
+            </div>
+            <span class="error-message" id="verificationError"></span>
+        </div>
+        
+        <button type="submit" class="submit-btn">Giriş Yap</button>
+    </form>
+    
+    <!-- ÜYE OL FORM -->
+    <form class="auth-form" id="signupForm">
+        <div class="form-group">
+            <label for="signupUsername">Kullanıcı Adı</label>
+            <input type="text" id="signupUsername" required>
+            <span class="error-message" id="usernameError"></span>
+        </div>
+        
+        <div class="form-group">
+            <label for="signupEmail">E-posta</label>
+            <input type="email" id="signupEmail" required>
+            <span class="error-message" id="signupEmailError"></span>
+        </div>
+        
+        <div class="form-group">
+            <label for="signupPassword">Şifre</label>
+            <div class="password-container">
+                <input type="password" id="signupPassword" required>
+                <i class="fas fa-eye toggle-password" id="toggleSignupPassword"></i>
+            </div>
+            <span class="error-message" id="signupPasswordError"></span>
+        </div>
+        
+        <div class="form-group">
+            <label for="signupPasswordConfirm">Şifre Tekrar</label>
+            <div class="password-container">
+                <input type="password" id="signupPasswordConfirm" required>
+                <i class="fas fa-eye toggle-password" id="toggleSignupPasswordConfirm"></i>
+            </div>
+            <span class="error-message" id="signupPasswordConfirmError"></span>
+        </div>
+        
+        <button type="submit" class="submit-btn">Üye Ol</button>
+    </form>
+</div>
+
+<script>
+    // DOM ELEMENTLERİ
+    const authTrigger = document.getElementById('authTrigger');
+    const authContainer = document.getElementById('authContainer');
+    const closeAuth = document.getElementById('closeAuth');
+    const authTabs = document.querySelectorAll('.auth-tab');
+    const authForms = document.querySelectorAll('.auth-form');
+    
+    // PANEL AÇ/KAPA
+    authTrigger.addEventListener('click', () => {
+        authContainer.classList.add('active');
+    });
+    
+    closeAuth.addEventListener('click', () => {
+        authContainer.classList.remove('active');
+    });
+    
+    // TAB DEĞİŞTİRME
+    authTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            // Aktif tabı güncelle
+            authTabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            
+            // İlgili formu göster
+            const tabName = tab.getAttribute('data-tab');
+            authForms.forEach(form => {
+                form.classList.remove('active');
+                if (form.id === `${tabName}Form`) {
+                    form.classList.add('active');
+                }
+            });
+        });
+    });
+    
+    // ŞİFRE GÖSTER/GİZLE
+    document.querySelectorAll('.toggle-password').forEach(toggle => {
+        toggle.addEventListener('click', function() {
+            const input = this.previousElementSibling;
+            const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+            input.setAttribute('type', type);
+            this.classList.toggle('fa-eye-slash');
+        });
+    });
+    
+    // GİRİŞ FORM VALIDASYON
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        let isValid = true;
+        
+        // Email kontrol
+        const email = document.getElementById('loginEmail').value;
+        if (!email || !email.includes('@')) {
+            document.getElementById('loginEmailError').textContent = 'Geçerli bir e-posta adresi giriniz';
+            document.getElementById('loginEmailError').style.display = 'block';
+            isValid = false;
+        } else {
+            document.getElementById('loginEmailError').style.display = 'none';
+        }
+        
+        // Şifre kontrol
+        const password = document.getElementById('loginPassword').value;
+        if (!password || password.length < 6) {
+            document.getElementById('loginPasswordError').textContent = 'Şifre en az 6 karakter olmalıdır';
+            document.getElementById('loginPasswordError').style.display = 'block';
+            isValid = false;
+        } else {
+            document.getElementById('loginPasswordError').style.display = 'none';
+        }
+        
+        // Doğrulama kodu kontrol
+        const verificationCode = document.getElementById('verificationCode').value;
+        if (!verificationCode) {
+            document.getElementById('verificationError').textContent = 'Doğrulama kodunu giriniz';
+            document.getElementById('verificationError').style.display = 'block';
+            isValid = false;
+        } else {
+            document.getElementById('verificationError').style.display = 'none';
+        }
+        
+        if (isValid) {
+            alert('Giriş başarılı! Yönlendiriliyorsunuz...');
+            // Burada gerçek giriş işlemini yapabilirsiniz
+        }
+    });
+    
+    // KAYIT FORM VALIDASYON
+    document.getElementById('signupForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        let isValid = true;
+        
+        // Kullanıcı adı kontrol
+        const username = document.getElementById('signupUsername').value;
+        if (!username || username.length < 3) {
+            document.getElementById('usernameError').textContent = 'Kullanıcı adı en az 3 karakter olmalıdır';
+            document.getElementById('usernameError').style.display = 'block';
+            isValid = false;
+        } else {
+            document.getElementById('usernameError').style.display = 'none';
+        }
+        
+        // Email kontrol
+        const email = document.getElementById('signupEmail').value;
+        if (!email || !email.includes('@')) {
+            document.getElementById('signupEmailError').textContent = 'Geçerli bir e-posta adresi giriniz';
+            document.getElementById('signupEmailError').style.display = 'block';
+            isValid = false;
+        } else {
+            document.getElementById('signupEmailError').style.display = 'none';
+        }
+        
+        // Şifre kontrol
+        const password = document.getElementById('signupPassword').value;
+        if (!password || password.length < 6) {
+            document.getElementById('signupPasswordError').textContent = 'Şifre en az 6 karakter olmalıdır';
+            document.getElementById('signupPasswordError').style.display = 'block';
+            isValid = false;
+        } else {
+            document.getElementById('signupPasswordError').style.display = 'none';
+        }
+        
+        // Şifre tekrar kontrol
+        const passwordConfirm = document.getElementById('signupPasswordConfirm').value;
+        if (password !== passwordConfirm) {
+            document.getElementById('signupPasswordConfirmError').textContent = 'Şifreler eşleşmiyor';
+            document.getElementById('signupPasswordConfirmError').style.display = 'block';
+            isValid = false;
+        } else {
+            document.getElementById('signupPasswordConfirmError').style.display = 'none';
+        }
+        
+        if (isValid) {
+            alert('Kayıt başarılı! Giriş yapabilirsiniz...');
+            // Burada gerçek kayıt işlemini yapabilirsiniz
+        }
+    });
+</script>
+</body>
+</html>
